@@ -144,7 +144,7 @@ export function createMemory(config: MemoryConfig = {}): Memory {
 
   return {
     id,
-    get status() {
+    get status(): ScrStatus {
       return status;
     },
 

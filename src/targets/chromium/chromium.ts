@@ -1,4 +1,5 @@
 import { chromium, type Browser, type Page, type BrowserContext } from 'playwright';
+
 import type { ScrId, ScrStatus } from '../../contracts/types.js';
 import { generateScrId, createResourceUnavailableError, createInternalError } from '../../contracts/types.js';
 import type { Observer, UiElement, UiSnapshot } from '../../observer/observer.js';
@@ -31,6 +32,11 @@ const DEFAULT_VIEWPORT: ViewportSize = { width: 1280, height: 720 };
  * Default timeout for browser operations in milliseconds.
  */
 const DEFAULT_TIMEOUT_MS = 30000;
+
+/** True for a non-empty string (lets us spread optional fields without truthiness checks). */
+function nonEmpty(value: string | undefined): value is string {
+  return value !== undefined && value !== '';
+}
 
 /**
  * ChromiumTarget implementation using Playwright.
@@ -91,7 +97,7 @@ export class ChromiumTargetImpl implements Observer {
         args: finalConfig.args ?? [],
       };
 
-      if (finalConfig.executablePath) {
+      if (finalConfig.executablePath !== undefined) {
         launchOptions.executablePath = finalConfig.executablePath;
       }
 
@@ -165,6 +171,7 @@ export class ChromiumTargetImpl implements Observer {
    * 
    * @throws Error if browser is not launched
    */
+  // eslint-disable-next-line @typescript-eslint/require-await
   async start(): Promise<void> {
     if (!this._page) {
       throw createResourceUnavailableError('Browser page', { status: this._status });
@@ -230,10 +237,10 @@ export class ChromiumTargetImpl implements Observer {
       for (const handle of elementHandles) {
         try {
           const isVisible = await handle.isVisible();
-          if (!isVisible) continue;
+          if (!isVisible) {continue;}
 
           const boundingBox = await handle.boundingBox();
-          if (!boundingBox) continue;
+          if (!boundingBox) {continue;}
 
           const tagName = await handle.evaluate((el: Element) => (el as HTMLElement).tagName.toLowerCase());
           const textContent = await handle.evaluate((el: Element) => (el as HTMLElement).innerText?.slice(0, 500));
@@ -244,8 +251,8 @@ export class ChromiumTargetImpl implements Observer {
             id: generateScrId(),
             selector: '', // Will be populated by findElement methods
             type: tagName,
-            ...(textContent && { text: textContent }),
-            ...(inputValue && { value: inputValue }),
+            ...(nonEmpty(textContent) ? { text: textContent } : {}),
+            ...(inputValue !== '' ? { value: inputValue } : {}),
             bounds: {
               x: boundingBox.x,
               y: boundingBox.y,
@@ -302,8 +309,8 @@ export class ChromiumTargetImpl implements Observer {
         id: generateScrId(),
         selector,
         type: tagName,
-        ...(textContent && { text: textContent }),
-        ...(inputValue && { value: inputValue }),
+        ...(nonEmpty(textContent) ? { text: textContent } : {}),
+        ...(inputValue !== '' ? { value: inputValue } : {}),
         bounds: {
           x: boundingBox.x,
           y: boundingBox.y,
@@ -339,10 +346,10 @@ export class ChromiumTargetImpl implements Observer {
       for (const handle of handles) {
         try {
           const isVisible = await handle.isVisible();
-          if (!isVisible) continue;
+          if (!isVisible) {continue;}
 
           const boundingBox = await handle.boundingBox();
-          if (!boundingBox) continue;
+          if (!boundingBox) {continue;}
 
           const tagName = await handle.evaluate((el: Element) => (el as HTMLElement).tagName.toLowerCase());
           const textContent = await handle.evaluate((el: Element) => (el as HTMLElement).innerText?.slice(0, 500));
@@ -353,8 +360,8 @@ export class ChromiumTargetImpl implements Observer {
             id: generateScrId(),
             selector,
             type: tagName,
-            ...(textContent && { text: textContent }),
-            ...(inputValue && { value: inputValue }),
+            ...(nonEmpty(textContent) ? { text: textContent } : {}),
+            ...(inputValue !== '' ? { value: inputValue } : {}),
             bounds: {
               x: boundingBox.x,
               y: boundingBox.y,

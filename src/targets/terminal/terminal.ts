@@ -1,5 +1,6 @@
 import { exec } from 'child_process';
 import { promisify } from 'util';
+
 import type { ScrId, ScrStatus } from '../../contracts/types.js';
 import { generateScrId, createInternalError, createInvalidStateError } from '../../contracts/types.js';
 
@@ -71,6 +72,7 @@ export class TerminalTargetImpl {
    * this only transitions internal state so the lifecycle matches
    * other SCR targets.
    */
+  // eslint-disable-next-line @typescript-eslint/require-await
   async start(): Promise<void> {
     if (this._status === 'running') {
       return;
@@ -137,6 +139,7 @@ export class TerminalTargetImpl {
    * Stops the target. No external process to tear down, but this keeps
    * lifecycle symmetry with other SCR targets (e.g. Chromium).
    */
+  // eslint-disable-next-line @typescript-eslint/require-await
   async stop(): Promise<void> {
     this._status = 'stopping';
     this._status = 'stopped';

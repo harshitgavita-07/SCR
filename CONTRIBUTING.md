@@ -19,7 +19,7 @@ Please read and follow our [Code of Conduct](./CODE_OF_CONDUCT.md). We are commi
 ```bash
 # Clone the repository
 git clone https://github.com/harshitgavita-07/SCR.git
-cd runtime
+cd SCR
 
 # Install dependencies
 pnpm install
@@ -163,7 +163,7 @@ describe('Runtime', () => {
 ### Building Documentation
 
 ```bash
-pnpm docs
+pnpm docs:build   # TypeDoc -> docs/api (not `pnpm docs`, which pnpm reserves)
 ```
 
 ## Release Process

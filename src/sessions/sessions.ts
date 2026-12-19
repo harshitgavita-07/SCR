@@ -107,11 +107,11 @@ export function createSession(config: SessionConfig): Session {
 
   return {
     id,
-    get status() {
+    get status(): ScrStatus {
       return status;
     },
     config,
-    get state() {
+    get state(): SessionState {
       return { ...state } as SessionState;
     },
 
@@ -158,10 +158,10 @@ export function createSession(config: SessionConfig): Session {
       const newData = newState['data'];
       const newHistory = newState['history'];
       
-      if (newData && typeof newData === 'object') {
+      if (newData !== null && newData !== undefined && typeof newData === 'object') {
         state.data = { ...(newData as Record<string, unknown>) };
       }
-      if (newHistory && Array.isArray(newHistory)) {
+      if (newHistory !== null && newHistory !== undefined && Array.isArray(newHistory)) {
         state.history = newHistory as SessionHistoryEntry[];
       }
     },

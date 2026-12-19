@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import type { ScrId, ScrStatus } from './types.js';
 
 /**

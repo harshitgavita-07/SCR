@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+
 import { createTerminalTarget, TerminalTargetImpl } from '../../src/targets/terminal/index.js';
 
 describe('TerminalTarget', () => {

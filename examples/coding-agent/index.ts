@@ -6,8 +6,9 @@
  * Run: pnpm start
  */
 
-import { Runtime } from '@scr-runtime/runtime';
 import * as path from 'path';
+
+import { Runtime } from '@scr-runtime/runtime';
 
 async function main() {
   console.log('🚀 Starting Coding Agent Example\n');

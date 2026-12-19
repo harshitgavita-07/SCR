@@ -1,4 +1,5 @@
 import type { ScrConfig, ScrStatus } from '../contracts/index.js';
+import { VERSION } from '../version.js';
 
 /**
  * Configuration for the SCR runtime.
@@ -39,7 +40,7 @@ export function createRuntimeConfig(
 ): RuntimeConfig {
   return {
     appName: config.appName ?? 'scr-runtime',
-    version: config.version ?? '0.1.0',
+    version: config.version ?? VERSION,
   };
 }
 
@@ -55,16 +56,19 @@ export function createRuntimeConfig(
  * await runtime.execute('conversation content');
  * ```
  */
+// async by contract (callers await it); nothing to await yet.
+// eslint-disable-next-line @typescript-eslint/require-await
 export async function createScrRuntime(config: ScrConfig = {}): Promise<Runtime> {
   const runtimeConfig: RuntimeConfig = createRuntimeConfig(config);
   
   const runtime: Runtime = {
     config: runtimeConfig,
     status: 'running',
+    // eslint-disable-next-line @typescript-eslint/require-await
     execute: async (content: string) => {
       // Basic execution: log the content length for now
       // In a full implementation, this would parse and execute the conversation
-      if (runtimeConfig.debug || config.logLevel === 'debug') {
+      if (runtimeConfig.debug === true || config.logLevel === 'debug') {
         console.debug(`Executing content of ${content.length} bytes`);
       }
       // Placeholder for actual execution logic
