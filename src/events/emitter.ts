@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events';
+
 import type { ScrId } from '../contracts/types.js';
 
 /**
@@ -122,7 +123,7 @@ export async function waitForEvent<T extends keyof ScrEventMap>(
   return new Promise((resolve, reject) => {
     let timeoutHandle: NodeJS.Timeout | undefined;
 
-    const handler = (...args: ScrEventMap[T]) => {
+    const handler = (...args: ScrEventMap[T]): void => {
       if (timeoutHandle) {
         clearTimeout(timeoutHandle);
       }

@@ -23,7 +23,7 @@ export default {
     enabled: true,
     tsconfig: './tsconfig.json',
   },
-  resolveSnapshotPath: (test, extension) => {
+  resolveSnapshotPath: (test: string, extension: string): string => {
     return test.replace(/\.test\.ts$/, `${extension}.snap`);
   },
 };

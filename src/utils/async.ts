@@ -219,7 +219,10 @@ export async function runParallel<T>(
     const promise = Promise.resolve().then(async () => {
       const result = await fn();
       results.push(result);
-      executing.splice(executing.indexOf(promise), 1);
+      const index = executing.indexOf(promise);
+      if (index >= 0) {
+        void executing.splice(index, 1);
+      }
     });
 
     executing.push(promise);

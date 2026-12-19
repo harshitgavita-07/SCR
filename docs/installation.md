@@ -45,7 +45,7 @@ Check that SCR Runtime is installed correctly:
 
 ```bash
 # Check version
-scr version
+scr --version
 
 # Run diagnostics
 scr doctor
@@ -54,7 +54,7 @@ scr doctor
 Expected output:
 
 ```
-SCR Runtime v0.1.0
+1.0.1
 Node.js v22.x.x
 Platform: linux x64
 

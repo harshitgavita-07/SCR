@@ -47,6 +47,10 @@ Think of SCR Runtime like:
 
 ## Features
 
+> **Status (v1.0.1):** the terminal and Chromium targets are implemented and tested. Desktop
+> control, filesystem, mobile, OCR and the `runtime.browser/desktop/terminal` facade are planned
+> — see [What works today](#what-works-today).
+
 ### 🎯 Core Capabilities
 
 - **Browser Automation** — Chromium, Firefox, WebKit via Playwright
@@ -108,85 +112,55 @@ scr --version
 
 ## Quick Start
 
-### 1. Basic Setup
+### 1. Create a runtime
 
 ```typescript
-import { Runtime } from '@scr-runtime/runtime';
+import { createScrRuntime } from '@scr-runtime/runtime/runtime';
 
-const runtime = new Runtime({
-  appName: 'my-agent',
-  debug: true,
-});
-
-await runtime.start();
+const runtime = await createScrRuntime({ appName: 'my-agent' });
+console.log(runtime.status); // 'running'
 ```
 
-### 2. Browser Control
+### 2. Run a terminal command
 
 ```typescript
-import { Runtime } from '@scr-runtime/runtime';
+import { createTerminalTarget } from '@scr-runtime/runtime/targets/terminal';
 
-const runtime = new Runtime();
+const terminal = createTerminalTarget({ timeoutMs: 30_000 });
+await terminal.start();
 
-// Navigate and interact
-await runtime.browser.goto('https://example.com');
-await runtime.browser.click('#submit-button');
-await runtime.browser.fill('#email', 'user@example.com');
+const result = await terminal.run('ls -la');
+console.log(result.exitCode, result.stdout);
 
-// Capture state
-const screenshot = await runtime.browser.screenshot();
-const html = await runtime.browser.content();
+await terminal.stop();
 ```
 
-### 3. Desktop Control
+### 3. Drive a browser
 
 ```typescript
-import { Runtime } from '@scr-runtime/runtime';
+import { createChromiumTarget } from '@scr-runtime/runtime/targets/chromium';
 
-const runtime = new Runtime();
+const browser = createChromiumTarget({ headless: true });
+await browser.start();
 
-// Click at coordinates
-await runtime.desktop.click({ x: 100, y: 200 });
+await browser.navigate('https://example.com');
+console.log(await browser.getTitle());
 
-// Type text
-await runtime.desktop.type('Hello, World!');
-
-// Find window by title
-const window = await runtime.desktop.findWindow('Calculator');
-await runtime.desktop.focus(window);
+const snapshot = await browser.captureSnapshot(); // observed UI elements
+await browser.stop();
 ```
 
-### 4. Terminal Execution
+### What works today
 
-```typescript
-import { Runtime } from '@scr-runtime/runtime';
+- **`TerminalTarget`** — real shell execution with real stdout/stderr/exit code, covered by tests.
+- **`ChromiumTarget`** — Playwright Chromium: launch, navigate, title/URL, element lookup, UI snapshot.
+- **Supporting pieces** — runtime shell (`createScrRuntime`), events, sessions, memory, registry,
+  contracts, CLI (`scr --version`, `scr doctor`).
 
-const runtime = new Runtime();
-
-// Run command
-const result = await runtime.terminal.run('ls -la');
-console.log(result.stdout);
-console.log(result.exitCode);
-```
-
-### 5. Observation & Verification
-
-```typescript
-import { Runtime } from '@scr-runtime/runtime';
-
-const runtime = new Runtime();
-
-// Observe current state
-const observation = await runtime.observe();
-console.log(observation.elements);
-console.log(observation.screenshot);
-
-// Verify expected state
-await runtime.verify(async () => {
-  const button = await runtime.browser.$('#submit');
-  return button !== null && await button.isVisible();
-});
-```
+**Not implemented yet:** desktop control, filesystem target, mobile, OCR, `runtime.execute()`
+(it currently logs and returns), the `Verifier` implementation, and the
+`runtime.browser` / `runtime.desktop` / `runtime.terminal` facade shown in older docs. The API in
+the snippets above is the real one.
 
 ---
 
@@ -257,79 +231,61 @@ await session.end();
 
 ### Actions
 
-Actions are atomic operations. Each action is:
-
-- **Logged** — Recorded in audit trail
-- **Verified** — Pre/post conditions checked
-- **Reversible** — Can be undone (where applicable)
+Terminal commands and browser operations are the actions that exist today:
 
 ```typescript
-// Action types
-await runtime.browser.click(selector);
-await runtime.browser.fill(selector, text);
-await runtime.desktop.moveMouse(x, y);
-await runtime.terminal.run(command);
-await runtime.filesystem.read(path);
+// Terminal: a real shell command with a real exit code
+const result = await terminal.run('pnpm test');
+
+// Browser: navigate and inspect through Playwright selectors
+await browser.navigate('https://example.com');
+const button = await browser.findElement('#submit');
 ```
+
+Each call returns real output (stdout/stderr/exit code, or element state). There is no automatic
+audit trail or post-condition verification of actions yet.
 
 ### Observations
 
-Observations capture the current state without modifying it.
+`ChromiumTarget` implements the `Observer` interface:
 
 ```typescript
-const observation = await runtime.observe();
+const snapshot = await browser.captureSnapshot();
 
-// Observation includes:
-observation.screenshot;      // Buffer
-observation.elements;        // Detected UI elements
-observation.text;            // Extracted text (OCR)
-observation.activeWindow;    // Focused application
-observation.cursorPosition;  // Mouse location
+snapshot.title;      // page title
+snapshot.url;        // current URL
+snapshot.elements;   // UiElement[]: selector, text, value, bounds, visible, enabled
+snapshot.screenshot; // Buffer, when captured
 ```
 
 ### Verification
 
-Verification ensures expected conditions before proceeding.
+`Verifier` is an interface (`src/verifier/verifier.ts`) with no implementation yet, so there is
+nothing to call today. What you can rely on right now is ordinary checking of real results:
 
 ```typescript
-// Simple verification
-await runtime.verify(() => 
-  runtime.browser.$('#submit').isVisible()
-);
-
-// Complex verification with timeout
-await runtime.verify(
-  async () => {
-    const status = await runtime.browser.text('.status');
-    return status === 'Complete';
-  },
-  { timeout: 5000, interval: 500 }
-);
+const result = await terminal.run('pnpm test');
+if (result.exitCode !== 0) {
+  throw new Error(`tests failed:\n${result.stderr}`);
+}
 ```
 
 ---
 
 ## Examples
 
-See the [`examples/`](./examples/) directory for complete, runnable examples:
-
-| Example | Description |
-|---------|-------------|
-| `browser-agent/` | Web scraping and form automation |
-| `desktop-agent/` | Native application control |
-| `terminal-agent/` | Command-line task automation |
-| `coding-agent/` | Code generation and file management |
-| `research-agent/` | Multi-step research workflows |
-
-Run an example:
+`examples/` holds sample agents. Only `terminal-agent/` runs against today's API:
 
 ```bash
-cd examples/browser-agent
+pnpm build            # at the repo root first: the example links the local package
+cd examples/terminal-agent
 pnpm install
 pnpm start
 ```
 
----
+`browser-agent/`, `coding-agent/` and `desktop-agent/` are sketches written against a `Runtime`
+class with `runtime.browser` / `runtime.desktop` / `runtime.terminal` properties that do not
+exist yet — they do not run. `basic.ts` is a single-file starter.
 
 ## Integrations
 
@@ -583,7 +539,7 @@ A: SCR Runtime includes permission controls, confirmation modes, and sandboxing.
 
 **Q: What browsers are supported?**
 
-A: Chromium, Firefox, and WebKit via Playwright backend.
+A: Chromium today, through Playwright. Firefox and WebKit are Playwright-supported but are not wired up in SCR yet.
 
 **Q: Does SCR Runtime work with any LLM?**
 

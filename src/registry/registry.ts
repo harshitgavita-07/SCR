@@ -95,7 +95,7 @@ export function createRegistry<T>(): Registry<T> {
   const byId = new Map<ScrId, MutableRegistryEntry<T>>();
 
   return {
-    get size() {
+    get size(): number {
       return entries.size;
     },
 

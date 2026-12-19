@@ -7,7 +7,7 @@
     "start": "tsx index.ts"
   },
   "dependencies": {
-    "@scr-runtime/runtime": "workspace:*"
+    "@scr-runtime/runtime": "file:../.."
   },
   "devDependencies": {
     "tsx": "^4.0.0",

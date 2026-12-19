@@ -1,4 +1,5 @@
 import pino, { type LoggerOptions } from 'pino';
+
 import type { ScrId } from '../contracts/types.js';
 
 /**

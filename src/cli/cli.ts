@@ -1,8 +1,11 @@
-import { Command } from 'commander';
-import type { ScrConfig } from '../contracts/index.js';
-import { createScrRuntime } from '../runtime/index.js';
 import { promises as fs } from 'fs';
 import path from 'path';
+
+import { Command } from 'commander';
+
+import type { ScrConfig } from '../contracts/index.js';
+import { createScrRuntime } from '../runtime/index.js';
+import { VERSION } from '../version.js';
 
 export interface ScrCliOptions {
   config?: string;
@@ -28,18 +31,18 @@ export function createScrCli(): Command {
     .description(
       'Screen Control Runtime - A runtime for AI agents to observe and control graphical applications'
     )
-    .version('0.1.0');
+    .version(VERSION);
 
   // System commands
   program
     .command('doctor')
     .description('Check installation and environment')
-    .action(async () => {
+    .action(() => {
       console.log('SCR Runtime Doctor\n');
       console.log(`Node.js: ${process.version}`);
       console.log(`Platform: ${process.platform}`);
       console.log(`Architecture: ${process.arch}`);
-      console.log(`SCR Version: 0.1.0`);
+      console.log(`SCR Version: ${VERSION}`);
       console.log('\n✓ Installation looks good!');
     });
 
@@ -97,7 +100,7 @@ export function createScrCli(): Command {
       const runtime = await createScrRuntime({ debug: true });
       try {
         await runtime.execute('observe()');
-        if (options.output) {
+        if (options.output !== undefined) {
           console.log(`Screenshot saved to ${options.output}`);
         }
         console.log('✓ Observation complete');
@@ -116,12 +119,12 @@ export function createScrCli(): Command {
       console.log('Capturing screenshot...');
       const runtime = await createScrRuntime({ debug: true });
       try {
-        if (options.selector) {
+        if (options.selector !== undefined) {
           await runtime.execute(`browser.screenshot(${options.selector})`);
         } else {
           await runtime.execute('browser.screenshot()');
         }
-        if (options.output) {
+        if (options.output !== undefined) {
           console.log(`Screenshot saved to ${options.output}`);
         }
         console.log('✓ Screenshot captured');
@@ -158,7 +161,7 @@ export function createScrCli(): Command {
     .action((options: { port?: string }) => {
       console.log('Starting MCP server...');
       console.log('Use "scr-mcp-server" directly for full functionality');
-      if (options.port) {
+      if (options.port !== undefined) {
         console.log('Note: MCP stdio transport does not use ports');
       }
     });
@@ -173,7 +176,7 @@ export function createScrCli(): Command {
     .action(async (file: string, options: ScrCliOptions) => {
       try {
         let config: ScrConfig = {};
-        if (options.config) {
+        if (options.config !== undefined) {
           const configPath = path.resolve(options.config);
           const configContent = await fs.readFile(configPath, 'utf-8');
           config = JSON.parse(configContent) as ScrConfig;

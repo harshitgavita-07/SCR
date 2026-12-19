@@ -1,11 +1,10 @@
 {
   "name": "@scr-runtime/runtime",
   "version": "1.0.1",
-  "description": "Screen Control Runtime (SCR) — Production-grade runtime for AI agents to observe and control graphical applications.",
+  "description": "Screen Control Runtime (SCR) \u2014 Production-grade runtime for AI agents to observe and control graphical applications.",
   "license": "MIT",
   "author": "Harshit Gavita",
   "type": "module",
-
   "homepage": "https://github.com/harshitgavita-07/SCR",
   "repository": {
     "type": "git",
@@ -14,21 +13,16 @@
   "bugs": {
     "url": "https://github.com/harshitgavita-07/SCR/issues"
   },
-
   "publishConfig": {
     "access": "public"
   },
-
   "sideEffects": false,
-
   "engines": {
     "node": ">=22"
   },
-
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
-
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -112,40 +106,29 @@
     },
     "./package.json": "./package.json"
   },
-
   "bin": {
     "scr": "./dist/cli/bin.js"
   },
-
   "files": [
     "dist",
     "README.md",
     "LICENSE"
   ],
-
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && tsc -p tsconfig.json --noEmit false --emitDeclarationOnly --declaration --declarationMap false --outDir dist",
     "dev": "tsup --watch",
-
     "typecheck": "tsc --noEmit",
-
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-
-    "docs": "typedoc --options typedoc.json",
-
     "clean": "rimraf dist coverage",
-
-    "prepublishOnly": "pnpm build && pnpm test && pnpm typecheck"
+    "prepublishOnly": "pnpm build && pnpm test && pnpm typecheck",
+    "docs:build": "typedoc --options typedoc.json"
   },
-
   "keywords": [
     "scr",
     "automation",
@@ -158,7 +141,6 @@
     "mobile",
     "testing"
   ],
-
   "dependencies": {
     "@playwright/test": "^1.61.1",
     "commander": "^12.1.0",
@@ -166,11 +148,9 @@
     "playwright": "^1.61.1",
     "zod": "^3.25.0"
   },
-
   "peerDependencies": {
     "typescript": ">=5.0.0"
   },
-
   "devDependencies": {
     "@types/node": "^22.20.1",
     "@typescript-eslint/eslint-plugin": "^7.18.0",

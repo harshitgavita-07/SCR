@@ -1,11 +1,11 @@
 /** @type {import("eslint").Linter.Config} */
-export default {
+module.exports = {
   root: true,
   parser: '@typescript-eslint/parser',
   parserOptions: {
     ecmaVersion: 2022,
     sourceType: 'module',
-    project: './tsconfig.json',
+    project: './tsconfig.eslint.json',
   },
   plugins: ['@typescript-eslint', 'import'],
   extends: [
@@ -62,13 +62,5 @@ export default {
     eqeqeq: ['error', 'always'],
     curly: ['error', 'all'],
   },
-  settings: {
-    'import/resolver': {
-      typescript: {
-        alwaysTryTypes: true,
-        project: './tsconfig.json',
-      },
-    },
-  },
-  ignorePatterns: ['node_modules', 'dist', 'coverage', '*.js', '*.d.ts'],
+  ignorePatterns: ['node_modules', 'dist', 'coverage', 'docs', 'examples', 'packages', '*.js', '*.d.ts'],
 };
